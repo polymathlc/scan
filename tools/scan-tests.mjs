@@ -2410,7 +2410,7 @@ ok('the key slot is the shared one', eng.AI_ENGINE_STORE.key === 'sq_openai_key'
 ok('the model slot is the shared one', eng.AI_ENGINE_STORE.model === 'sq_openai_model');
 ok('the image-model slot is the shared one', eng.AI_ENGINE_STORE.imageModel === 'sq_openai_image_model');
 ok('Kimi has slots of its own', eng.AI_ENGINE_STORE.kimiKey === 'sq_kimi_key' && eng.AI_ENGINE_STORE.kimiModel === 'sq_kimi_model');
-ok('the backup model is the one the other apps use', eng.OPENAI_DEFAULT_MODEL === 'gpt-6-astra');
+ok('the backup model is the one the other apps use', eng.OPENAI_DEFAULT_MODEL === 'gpt-6.3-astra');
 
 /* A REASONING MODEL IS A FAMILY, NOT ONE ID. A gate written as /^gpt-5/ does
    not merely miss the newer flagship — it sends it a `temperature`, which is a
@@ -2437,7 +2437,7 @@ ok('…and the flag has a slot of its own', eng.AI_ENGINE_STORE.modelGen === 'sq
 
 eng.store = {};
 ok('no key saved is no backup', eng.openAiReady() === false);
-ok('…and the model still has a name', eng.openAiModel() === 'gpt-6-astra');
+ok('…and the model still has a name', eng.openAiModel() === 'gpt-6.3-astra');
 eng.store = { sq_openai_key: '   ' };
 ok('whitespace is not a key', eng.openAiReady() === false);
 eng.store = { sq_openai_key: '  ' + KEY + '  ' };
@@ -4106,7 +4106,7 @@ ok('a correct answer never carries one',
 ok('SCAN_SYS asks for the type', /"mistake":\{"animal"/.test(api.SCAN_SYS) && /MISTAKE TYPES/.test(api.SCAN_SYS));
 ok('SCAN_ASK_SYS carries the mistake rule', /"mistake":""/.test(api.SCAN_ASK_SYS) && /MISTAKE TYPES/.test(api.SCAN_ASK_SYS));
 ok('the drawings load beside the page', /<script src="sidekick-art\.js"><\/script>/.test(html));
-ok('version is v1.34.0', /var APP_VERSION = 'v1\.34\.0'/.test(html));
+ok('version is v1.35.0', /var APP_VERSION = 'v1\.35\.0'/.test(html));
 
 /* =====================================================================
    👁 The browse row does not spoil its own answer (v1.34.0)
