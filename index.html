@@ -2083,7 +2083,7 @@
    nothing throws, the digests just come back empty.
    ===================================================================== */
 
-var APP_VERSION = 'v1.35.0';
+var APP_VERSION = 'v1.36.0';
 var ADMIN_EMAIL = 'chungzhikai@gmail.com';
 var ADMIN_DISPLAY_NAME = 'Mr Chung';
 
@@ -11168,7 +11168,7 @@ const firebaseConfig = {
 // App Check (reCAPTCHA v3) site key — registered for polymathlc.github.io (+ localhost)
 const RECAPTCHA_SITE_KEY = "6Le98gwtAAAAAAzkjJTZXFM5D8tpjx_P4rtRuhuH";
 
-// Reads and marks the pages (v1.35.0).
+// Reads and marks the pages (v1.36.0).
 const AI_MODEL = "gemini-4-neon";
 // Short asks, where a student waits on the first word: Neon always thinks first, which
 // made them about twice as slow in our own trial.
@@ -11357,7 +11357,7 @@ const AI_ENGINE_STORE = {
   kimiModel: 'sq_kimi_model',
   modelGen: 'sq_openai_model_gen'
 };
-const OPENAI_DEFAULT_MODEL = 'gpt-6.3-astra';
+const OPENAI_DEFAULT_MODEL = 'gpt-6.1-sol';
 /* A REASONING MODEL IS A FAMILY, NOT ONE ID, and this is the one place the
    family is named. gpt-5.x and gpt-6-astra behave identically where the
    request SHAPE is concerned — both take `reasoning_effort` and both REFUSE a
@@ -11371,7 +11371,7 @@ const OPENAI_REASONING_RE = /^(gpt-[5-9]|o[1-9])/;
    a DELIBERATE pick of the old model stick. Bump OPENAI_MODEL_GEN and add the
    outgoing id to OPENAI_SUPERSEDED_MODELS on the next flagship. */
 const OPENAI_SUPERSEDED_MODELS = ['gpt-5.6-sol', 'gpt-6-astra'];
-const OPENAI_MODEL_GEN = 'astra-6.3';
+const OPENAI_MODEL_GEN = 'sol61b';
 (function _openAiLiftDefaultOnce() {
   try {
     if (localStorage.getItem(AI_ENGINE_STORE.modelGen) === OPENAI_MODEL_GEN) return;
