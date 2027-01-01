@@ -835,7 +835,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="sidekick-art.js"></script>
-<script src="teacher-voice.js?v=1.10.0"></script>
+<script src="teacher-voice.js?v=1.11.0"></script>
 
 <script>
 'use strict';
@@ -857,7 +857,7 @@
    nothing throws, the digests just come back empty.
    ===================================================================== */
 
-var APP_VERSION = 'v1.10.0';
+var APP_VERSION = 'v1.11.0';
 var ADMIN_EMAIL = 'chungzhikai@gmail.com';
 var ADMIN_DISPLAY_NAME = 'Mr Chung';
 
@@ -4455,15 +4455,18 @@ const firebaseConfig = {
 const RECAPTCHA_SITE_KEY = "6Le98gwtAAAAAAzkjJTZXFM5D8tpjx_P4rtRuhuH";
 
 // Model used app-wide.
-const AI_MODEL = "gemini-3.7-flash";
+const AI_MODEL = "gemini-4-neon";
 // The FLOOR of the thinking scale, and the level every ordinary call asks
 // for. THE TWO MOVE TOGETHER: every model has its own thinking scale, and a
 // level it does not know is a 400 INVALID_ARGUMENT on every AI call in the
-// app — not a worse answer, no answer at all. Gemini 3.7 Flash takes
+// app — not a worse answer, no answer at all. Gemini 4 Neon, like 3.7 Flash, takes
 // low / medium / high and DROPPED the "minimal" 3.6 accepted, exactly as 3.x
 // had already dropped 2.x's numeric thinkingBudget. Change the model, check
 // its scale first.
 const AI_THINK_MIN = "low";
+// Neon always thinks, and its thinking is counted inside maxOutputTokens, so every
+// call gets this much on top of the answer's own budget.
+const AI_THINK_ROOM = 4096;
 window.AI_GEMINI_MODEL = AI_MODEL;
 
 const app = initializeApp(firebaseConfig);
@@ -4502,7 +4505,7 @@ const GEMINI_MAX_OUTPUT = 32000;
 
 async function askGeminiDirect(prompt, { maxOutputTokens = 512, temperature = 0.3, json = false, system = "", images = [], thinkingLevel = AI_THINK_MIN } = {}) {
   if (!geminiModel) throw new Error("AI is not configured yet");
-  maxOutputTokens = Math.min(maxOutputTokens || 512, GEMINI_MAX_OUTPUT);
+  maxOutputTokens = Math.min(maxOutputTokens || 512, GEMINI_MAX_OUTPUT) + AI_THINK_ROOM;
   const parts = [{ text: prompt }];
   for (const img of images) {
     if (img && img.data) parts.push({ inlineData: { mimeType: img.mimeType || "image/jpeg", data: img.data } });
