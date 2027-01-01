@@ -2083,7 +2083,7 @@
    nothing throws, the digests just come back empty.
    ===================================================================== */
 
-var APP_VERSION = 'v1.34.0';
+var APP_VERSION = 'v1.35.0';
 var ADMIN_EMAIL = 'chungzhikai@gmail.com';
 var ADMIN_DISPLAY_NAME = 'Mr Chung';
 
@@ -11168,13 +11168,18 @@ const firebaseConfig = {
 // App Check (reCAPTCHA v3) site key — registered for polymathlc.github.io (+ localhost)
 const RECAPTCHA_SITE_KEY = "6Le98gwtAAAAAAzkjJTZXFM5D8tpjx_P4rtRuhuH";
 
-// Model used app-wide.
-const AI_MODEL = "gemini-3.7-flash";
+// Reads and marks the pages (v1.35.0).
+const AI_MODEL = "gemini-4-neon";
+// Short asks, where a student waits on the first word: Neon always thinks first, which
+// made them about twice as slow in our own trial.
+const AI_QUICK_MODEL = "gemini-3.8-flash";
+// Neon's thinking is counted inside maxOutputTokens, so its calls get this much on top.
+const AI_THINK_ROOM = 4096;
 // The FLOOR of the thinking scale, and the level every ordinary call asks
 // for. THE TWO MOVE TOGETHER: every model has its own thinking scale, and a
 // level it does not know is a 400 INVALID_ARGUMENT on every AI call in the
-// app — not a worse answer, no answer at all. Gemini 3.7 Flash takes
-// low / medium / high and DROPPED the "minimal" 3.6 accepted, exactly as 3.x
+// app — not a worse answer, no answer at all. Gemini 4 Neon and
+// 3.8 Flash both take low / medium / high and DROPPED the "minimal" 3.6 accepted, exactly as 3.x
 // had already dropped 2.x's numeric thinkingBudget. Change the model, check
 // its scale first.
 const AI_THINK_MIN = "low";
@@ -11193,9 +11198,10 @@ if (RECAPTCHA_SITE_KEY && !RECAPTCHA_SITE_KEY.startsWith("PASTE_")) {
   } catch (e) { console.warn("App Check init failed:", e); }
 }
 
-let geminiModel = null;
+let geminiModel = null, geminiQuickModel = null;
 try {
   geminiModel = getGenerativeModel(getAI(app, { backend: new GoogleAIBackend() }), { model: AI_MODEL });
+  geminiQuickModel = getGenerativeModel(getAI(app, { backend: new GoogleAIBackend() }), { model: AI_QUICK_MODEL });
 } catch (e) { console.warn("Firebase AI init failed (AI disabled):", e); }
 
 /* =====================================================================
@@ -11271,21 +11277,21 @@ window.transcribeAudio = async function transcribeAudio(base64, mimeType, hint) 
     } catch (e) {
       _transcribeDownUntil = Date.now() + AI_TRANSCRIBE_DOWN_MS;
       _transcribeWhy = String((e && e.message) || e);
-      console.warn("The " + AI_TRANSCRIBE_MODEL + " route refused — falling back to " + AI_MODEL + ":", e);
+      console.warn("The " + AI_TRANSCRIBE_MODEL + " route refused — falling back to " + AI_QUICK_MODEL + ":", e);
     }
   }
   if (!geminiModel) throw new Error("AI is not configured yet");
-  return runTranscribe(geminiModel, prompt, mt, base64, 1024);
+  return runTranscribe(geminiQuickModel || geminiModel, prompt, mt, base64, 1024);
 };
 /* What the page prints about the mic — only what it knows: which model the
    last recording really went to, and what the dedicated one said the last
    time it refused. */
 window.transcribeRouteNote = function transcribeRouteNote() {
   if (Date.now() < _transcribeDownUntil) {
-    return "Speech is going through " + AI_MODEL + " for a few minutes: " + AI_TRANSCRIBE_MODEL +
+    return "Speech is going through " + AI_QUICK_MODEL + " for a few minutes: " + AI_TRANSCRIBE_MODEL +
            " refused a moment ago" + (_transcribeWhy ? " (" + _transcribeWhy + ")" : "") + ".";
   }
-  return "Speech is transcribed by " + AI_TRANSCRIBE_MODEL + ", with " + AI_MODEL + " behind it.";
+  return "Speech is transcribed by " + AI_TRANSCRIBE_MODEL + ", with " + AI_QUICK_MODEL + " behind it.";
 };
 
 /* =====================================================================
@@ -11351,7 +11357,7 @@ const AI_ENGINE_STORE = {
   kimiModel: 'sq_kimi_model',
   modelGen: 'sq_openai_model_gen'
 };
-const OPENAI_DEFAULT_MODEL = 'gpt-6-astra';
+const OPENAI_DEFAULT_MODEL = 'gpt-6.3-astra';
 /* A REASONING MODEL IS A FAMILY, NOT ONE ID, and this is the one place the
    family is named. gpt-5.x and gpt-6-astra behave identically where the
    request SHAPE is concerned — both take `reasoning_effort` and both REFUSE a
@@ -11364,8 +11370,8 @@ const OPENAI_REASONING_RE = /^(gpt-[5-9]|o[1-9])/;
    a default is lifted to the new one ONCE, per device; the flag is what makes
    a DELIBERATE pick of the old model stick. Bump OPENAI_MODEL_GEN and add the
    outgoing id to OPENAI_SUPERSEDED_MODELS on the next flagship. */
-const OPENAI_SUPERSEDED_MODELS = ['gpt-5.6-sol'];
-const OPENAI_MODEL_GEN = 'astra';
+const OPENAI_SUPERSEDED_MODELS = ['gpt-5.6-sol', 'gpt-6-astra'];
+const OPENAI_MODEL_GEN = 'astra-6.3';
 (function _openAiLiftDefaultOnce() {
   try {
     if (localStorage.getItem(AI_ENGINE_STORE.modelGen) === OPENAI_MODEL_GEN) return;
@@ -11870,11 +11876,12 @@ async function askGeminiDirect(prompt, { maxOutputTokens = 512, temperature = 0.
   }
 
   async function run(level) {
-    const generationConfig = { maxOutputTokens, temperature, thinkingConfig: { thinkingLevel: level } };
+    const quick = geminiQuickModel && level === AI_THINK_MIN;
+    const generationConfig = { maxOutputTokens: maxOutputTokens + (quick ? 0 : AI_THINK_ROOM), temperature, thinkingConfig: { thinkingLevel: level } };
     if (json) generationConfig.responseMimeType = "application/json";
     const request = { contents: [{ role: "user", parts }], generationConfig };
     if (system) request.systemInstruction = { parts: [{ text: system }] };
-    const res = await geminiModel.generateContent(request);
+    const res = await (quick ? geminiQuickModel : geminiModel).generateContent(request);
     return (res.response.text() || "").trim();
   }
 
