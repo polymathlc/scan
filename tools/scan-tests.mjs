@@ -4106,7 +4106,7 @@ ok('a correct answer never carries one',
 ok('SCAN_SYS asks for the type', /"mistake":\{"animal"/.test(api.SCAN_SYS) && /MISTAKE TYPES/.test(api.SCAN_SYS));
 ok('SCAN_ASK_SYS carries the mistake rule', /"mistake":""/.test(api.SCAN_ASK_SYS) && /MISTAKE TYPES/.test(api.SCAN_ASK_SYS));
 ok('the drawings load beside the page', /<script src="sidekick-art\.js"><\/script>/.test(html));
-ok('version is v1.36.0', /var APP_VERSION = 'v1\.36\.0'/.test(html));
+ok('version is v1.36.1', /var APP_VERSION = 'v1\.36\.1'/.test(html));
 
 /* =====================================================================
    👁 The browse row does not spoil its own answer (v1.34.0)
